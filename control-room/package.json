@@ -1,0 +1,22 @@
+{
+  "name": "household-control-room",
+  "private": true,
+  "version": "0.1.0",
+  "description": "A control room app for managing our household — workouts, meal plans, finances, tasks — on mobile and desktop web, powered by Claude.",
+  "workspaces": [
+    "packages/*",
+    "server",
+    "mobile"
+  ],
+  "scripts": {
+    "dev:server": "npm run dev --workspace server",
+    "dev:mobile": "npm run start --workspace mobile",
+    "dev:web": "npm run web --workspace mobile",
+    "build:shared": "npm run build --workspace @control-room/shared",
+    "build:server": "npm run build --workspace server",
+    "postinstall": "npm run build:shared"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

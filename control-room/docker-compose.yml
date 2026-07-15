@@ -1,0 +1,29 @@
+# Runs the Control Room API 24/7. On your DigitalOcean droplet:
+#   1. Install Docker + the compose plugin.
+#   2. Copy .env.example to .env and fill in your secrets.
+#   3. docker compose up -d --build
+# The API is then reachable on port 4000. Put a reverse proxy (Caddy/Nginx) in
+# front of it for HTTPS — see deploy/README.md.
+
+services:
+  server:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    restart: unless-stopped
+    ports:
+      - "4000:4000"
+    environment:
+      PORT: 4000
+      DATABASE_URL: "file:/app/server/data/control-room.db"
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
+      CLAUDE_MODEL: ${CLAUDE_MODEL:-claude-opus-4-8}
+      HOUSEHOLD_PASSWORD: ${HOUSEHOLD_PASSWORD}
+      CORS_ORIGIN: ${CORS_ORIGIN:-*}
+    volumes:
+      # Keep the SQLite database on a named volume so it survives restarts and
+      # rebuilds.
+      - control-room-data:/app/server/data
+
+volumes:
+  control-room-data:

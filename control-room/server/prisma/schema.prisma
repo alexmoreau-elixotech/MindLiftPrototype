@@ -1,0 +1,74 @@
+// Database schema for the Household Control Room.
+//
+// Uses SQLite by default — zero configuration, a single file, and plenty for a
+// couple. To grow into PostgreSQL later, change `provider` to "postgresql",
+// point DATABASE_URL at your Postgres instance, and run `prisma db push`.
+// See deploy/README.md for the upgrade path.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  createdAt DateTime @default(now())
+}
+
+// --- Module: Workouts ---------------------------------------------------
+model WorkoutProgram {
+  id        String   @id @default(cuid())
+  title     String
+  goal      String
+  plan      String
+  createdBy String
+  createdAt DateTime @default(now())
+}
+
+model WorkoutLog {
+  id        String   @id @default(cuid())
+  programId String?
+  date      String
+  notes     String
+  createdBy String
+  createdAt DateTime @default(now())
+}
+
+// --- Module: Meals ------------------------------------------------------
+model MealPlan {
+  id          String   @id @default(cuid())
+  title       String
+  preferences String
+  plan        String
+  groceryList String
+  createdBy   String
+  createdAt   DateTime @default(now())
+}
+
+// --- Module: Finances ---------------------------------------------------
+model Expense {
+  id          String   @id @default(cuid())
+  description String
+  amountCents Int
+  category    String
+  date        String
+  createdBy   String
+  createdAt   DateTime @default(now())
+}
+
+// --- Module: Tasks ------------------------------------------------------
+model Task {
+  id         String   @id @default(cuid())
+  title      String
+  done       Boolean  @default(false)
+  assignedTo String?
+  dueDate    String?
+  createdBy  String
+  createdAt  DateTime @default(now())
+}

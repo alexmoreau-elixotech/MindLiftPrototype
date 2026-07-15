@@ -1,0 +1,46 @@
+# DigitalOcean App Platform spec (an alternative to the droplet + docker-compose
+# setup). App Platform's filesystem is ephemeral, so here we use a MANAGED
+# PostgreSQL database instead of SQLite — see deploy/README.md for the one-line
+# schema change that requires.
+#
+# Deploy with:  doctl apps create --spec .do/app.yaml
+# (or paste it into the App Platform UI). Replace the repo below with yours.
+
+name: household-control-room
+region: nyc
+
+services:
+  - name: api
+    dockerfile_path: server/Dockerfile
+    source_dir: /
+    github:
+      repo: alexmoreau-elixotech/MindLiftPrototype
+      branch: main
+      deploy_on_push: true
+    http_port: 4000
+    instance_size_slug: basic-xxs
+    instance_count: 1
+    health_check:
+      http_path: /health
+    envs:
+      - key: DATABASE_URL
+        scope: RUN_TIME
+        value: ${db.DATABASE_URL}
+      - key: ANTHROPIC_API_KEY
+        scope: RUN_TIME
+        type: SECRET
+      - key: CLAUDE_MODEL
+        scope: RUN_TIME
+        value: claude-opus-4-8
+      - key: HOUSEHOLD_PASSWORD
+        scope: RUN_TIME
+        type: SECRET
+      - key: CORS_ORIGIN
+        scope: RUN_TIME
+        value: "*"
+
+databases:
+  - name: db
+    engine: PG
+    version: "16"
+    production: false
